@@ -1,5 +1,4 @@
 import { AuthUser, CreateAccountInput, SignInInput } from '@entities/user';
-import { FirebaseError } from 'firebase/app';
 import {
 	createUserWithEmailAndPassword,
 	signOut as firebaseSignOut,
@@ -9,6 +8,7 @@ import {
 	User,
 } from 'firebase/auth';
 import { auth } from './firebaseConfig';
+import { getFirebaseErrorMessage } from './firebaseErrors';
 
 const authErrorMessages: Record<string, string> = {
 	'auth/invalid-credential': 'Incorrect email or password.',
@@ -23,11 +23,8 @@ const authErrorMessages: Record<string, string> = {
 	'auth/network-request-failed': 'No internet connection. Check your connection and try again.',
 };
 
-export const getAuthErrorMessage = (error: unknown) => {
-	const code = error instanceof FirebaseError ? error.code : undefined;
-
-	return (code && authErrorMessages[code]) || 'Something went wrong. Please try again.';
-};
+export const getAuthErrorMessage = (error: unknown) =>
+	getFirebaseErrorMessage(error, authErrorMessages, 'Something went wrong. Please try again.');
 
 const toAuthUser = (user: User): AuthUser => ({
 	uid: user.uid,

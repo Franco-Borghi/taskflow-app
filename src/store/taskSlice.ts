@@ -130,3 +130,9 @@ export const selectFilteredTasks = createSelector([selectTasks, selectTaskFilter
 
 	return tasks.filter((task) => task.completed === (filter === 'completed'));
 });
+
+export const selectTaskStats = createSelector([selectTasks], (tasks) => {
+	const completed = tasks.filter((task) => task.completed).length;
+
+	return { total: tasks.length, pending: tasks.length - completed, completed };
+});

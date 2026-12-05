@@ -12,3 +12,7 @@ export type SignInInput = {
 export type CreateAccountInput = SignInInput & {
 	name: string;
 };
+
+export type UserProfile = {
+	avatar: string | null;
+};

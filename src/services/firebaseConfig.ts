@@ -4,13 +4,23 @@ import { getAuth, getReactNativePersistence, initializeAuth } from 'firebase/aut
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-	apiKey: 'AIzaSyDO-kgPEY1rmvyN_fzdzfkZbIP1GfTq1ng',
-	authDomain: 'taskflow-1dcc6.firebaseapp.com',
-	projectId: 'taskflow-1dcc6',
-	storageBucket: 'taskflow-1dcc6.firebasestorage.app',
-	messagingSenderId: '606887618223',
-	appId: '1:606887618223:web:bd0983fdbe22a3606d965a',
+	apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+	authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+	projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
+	storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
+	messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+	appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
+
+const missingKeys = Object.entries(firebaseConfig)
+	.filter(([, value]) => !value)
+	.map(([key]) => key);
+
+if (missingKeys.length > 0) {
+	throw new Error(
+		`Missing Firebase config: ${missingKeys.join(', ')}. Copy .env.example to .env, fill in the values and restart Expo.`,
+	);
+}
 
 const isFirstInitialization = getApps().length === 0;
 

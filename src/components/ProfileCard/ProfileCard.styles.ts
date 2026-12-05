@@ -16,16 +16,6 @@ export const styles = StyleSheet.create({
 		borderColor: colors.primaryMuted,
 		boxShadow: boxShadows.primary,
 	},
-	image: {
-		width: 48,
-		aspectRatio: 1,
-		borderRadius: borderRadius.rounded,
-	},
-	avatarPlaceholder: {
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: colors.background,
-	},
 	info: {
 		flex: 1,
 		justifyContent: 'center',

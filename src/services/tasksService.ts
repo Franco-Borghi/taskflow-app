@@ -1,6 +1,5 @@
 import { defaultTaskCategory, TaskCategory, taskCategories } from '@constants/taskCategories';
 import { Task, TaskInput } from '@entities/task';
-import { FirebaseError } from 'firebase/app';
 import {
 	addDoc,
 	collection,
@@ -14,21 +13,17 @@ import {
 	where,
 } from 'firebase/firestore';
 import { db } from './firebaseConfig';
+import { firestoreErrorMessages, getFirebaseErrorMessage } from './firebaseErrors';
 
 const TASKS_COLLECTION = 'tasks';
 
 const tasksErrorMessages: Record<string, string> = {
+	...firestoreErrorMessages,
 	'permission-denied': "You don't have permission to access these tasks.",
-	unauthenticated: 'Your session has expired. Sign in again.',
-	unavailable: 'No internet connection. Your changes will sync when you are back online.',
-	'deadline-exceeded': 'The server took too long to respond. Try again.',
 };
 
-export const getTasksErrorMessage = (error: unknown) => {
-	const code = error instanceof FirebaseError ? error.code : undefined;
-
-	return (code && tasksErrorMessages[code]) || 'Something went wrong with your tasks. Please try again.';
-};
+export const getTasksErrorMessage = (error: unknown) =>
+	getFirebaseErrorMessage(error, tasksErrorMessages, 'Something went wrong with your tasks. Please try again.');
 
 const isTaskCategory = (value: unknown): value is TaskCategory => taskCategories.includes(value as TaskCategory);
 

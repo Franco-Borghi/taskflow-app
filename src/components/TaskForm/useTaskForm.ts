@@ -1,6 +1,6 @@
 import { defaultTaskCategory, TaskCategory } from '@constants/taskCategories';
 import { TaskInput } from '@entities/task';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 export const TITLE_MIN_LENGTH = 5;
@@ -47,6 +47,7 @@ export const useTaskForm = (onSave: (input: TaskInput) => void, initialValues?: 
 	const [description, setDescription] = useState(initialValues?.description ?? '');
 	const [category, setCategory] = useState<TaskCategory>(initialValues?.category ?? defaultTaskCategory);
 	const [errors, setErrors] = useState<TaskFormErrors>({});
+	const hasSavedRef = useRef(false);
 
 	const hasErrors = Object.values(errors).some(Boolean);
 
@@ -65,6 +66,10 @@ export const useTaskForm = (onSave: (input: TaskInput) => void, initialValues?: 
 	};
 
 	const handleSave = () => {
+		if (hasSavedRef.current) {
+			return;
+		}
+
 		const validationErrors = validateForm({ title, description });
 		setErrors(validationErrors);
 
@@ -72,6 +77,7 @@ export const useTaskForm = (onSave: (input: TaskInput) => void, initialValues?: 
 			return;
 		}
 
+		hasSavedRef.current = true;
 		onSave({
 			title: title.trim(),
 			description: description.trim(),

@@ -1,38 +1,29 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Avatar } from '@components/Avatar';
 import { Button } from '@components/Button';
-import { ProfileCard } from '@components/ProfileCard';
+import { ErrorMessage } from '@components/ErrorMessage';
+import { TaskSummary } from '@components/TaskSummary';
 import { Typography } from '@components/Typography';
+import { colors } from '@constants/colors';
+import { useAvatarPicker } from '@hooks/useAvatarPicker';
 import { selectAuthUser, selectIsAuthSubmitting, signOut } from '@store/authSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
-import { ComponentProps } from 'react';
-import { Alert, FlatList, View } from 'react-native';
+import { selectAvatar, selectProfileError } from '@store/profileSlice';
+import { selectTaskStats } from '@store/taskSlice';
+import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
 import { styles } from './ProfileScreen.styles';
 
-type TeamMember = ComponentProps<typeof ProfileCard> & { id: string };
-
-const teamMembers: TeamMember[] = [
-	{ id: '1', name: 'Lucía Fernández', role: 'Product Manager', image: { uri: 'https://i.pravatar.cc/150?img=1' } },
-	{ id: '2', name: 'Martín González', role: 'Frontend Developer', image: { uri: 'https://i.pravatar.cc/150?img=12' } },
-	{ id: '3', name: 'Sofía Martínez', role: 'UX/UI Designer', image: { uri: 'https://i.pravatar.cc/150?img=5' } },
-	{ id: '4', name: 'Joaquín Pérez', role: 'Backend Developer', image: { uri: 'https://i.pravatar.cc/150?img=13' } },
-	{ id: '5', name: 'Valentina López', role: 'QA Engineer', image: { uri: 'https://i.pravatar.cc/150?img=9' } },
-	{ id: '6', name: 'Tomás Rodríguez', role: 'Mobile Developer', image: { uri: 'https://i.pravatar.cc/150?img=14' } },
-	{ id: '7', name: 'Camila Sánchez', role: 'Scrum Master', image: { uri: 'https://i.pravatar.cc/150?img=10' } },
-	{ id: '8', name: 'Nicolás Romero', role: 'DevOps Engineer', image: { uri: 'https://i.pravatar.cc/150?img=15' } },
-	{ id: '9', name: 'Martina Díaz', role: 'Data Analyst', image: { uri: 'https://i.pravatar.cc/150?img=16' } },
-	{ id: '10', name: 'Santiago Torres', role: 'Tech Lead', image: { uri: 'https://i.pravatar.cc/150?img=33' } },
-	{ id: '11', name: 'Agustina Ruiz', role: 'Marketing Specialist', image: { uri: 'https://i.pravatar.cc/150?img=20' } },
-	{
-		id: '12',
-		name: 'Facundo Álvarez',
-		role: 'Full Stack Developer',
-		image: { uri: 'https://i.pravatar.cc/150?img=51' },
-	},
-];
+const AVATAR_SIZE = 112;
+const CAMERA_ICON_SIZE = 18;
 
 export const ProfileScreen = () => {
 	const dispatch = useAppDispatch();
 	const user = useAppSelector(selectAuthUser);
 	const isSubmitting = useAppSelector(selectIsAuthSubmitting);
+	const avatar = useAppSelector(selectAvatar);
+	const profileError = useAppSelector(selectProfileError);
+	const taskStats = useAppSelector(selectTaskStats);
+	const { pickAvatar, isPicking } = useAvatarPicker();
 
 	const handleSignOut = () => {
 		Alert.alert('Sign out', 'Do you want to sign out of TaskFlow?', [
@@ -49,22 +40,51 @@ export const ProfileScreen = () => {
 		]);
 	};
 
+	const photoButtonTitle = avatar ? 'Change photo' : 'Choose photo';
+
 	return (
-		<FlatList
-			data={teamMembers}
-			keyExtractor={(item) => item.id}
-			renderItem={({ item }) => <ProfileCard {...item} />}
-			ListHeaderComponent={
-				<View style={styles.header}>
-					<View style={styles.section}>
-						<ProfileCard name={user?.displayName || user?.email || ''} role={user?.email ?? ''} />
-						<Button title="Sign out" variant="secondary" onPress={handleSignOut} disabled={isSubmitting} />
+		<ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+			<View style={[styles.card, styles.identity]}>
+				<TouchableOpacity
+					onPress={pickAvatar}
+					disabled={isPicking}
+					activeOpacity={0.7}
+					accessibilityRole="button"
+					accessibilityLabel={photoButtonTitle}
+					accessibilityState={{ disabled: isPicking }}
+				>
+					<Avatar uri={avatar} size={AVATAR_SIZE} />
+					<View style={styles.cameraBadge}>
+						{isPicking ? (
+							<ActivityIndicator size="small" color={colors.surface} />
+						) : (
+							<Ionicons name="camera" size={CAMERA_ICON_SIZE} color={colors.surface} />
+						)}
 					</View>
-					<Typography text="Team" type="h3" bold />
+				</TouchableOpacity>
+
+				<View style={styles.userInfo}>
+					<Typography text={user?.displayName || user?.email || ''} type="h3" bold align="center" />
+					<Typography text={user?.email ?? ''} type="caption" color="textSecondary" align="center" />
 				</View>
-			}
-			style={styles.scroll}
-			contentContainerStyle={styles.scrollContent}
-		/>
+
+				<Button
+					title={isPicking ? 'Loading photo…' : photoButtonTitle}
+					variant="secondary"
+					size="small"
+					onPress={pickAvatar}
+					disabled={isPicking}
+				/>
+			</View>
+
+			{profileError ? <ErrorMessage message={profileError} /> : null}
+
+			<View style={styles.card}>
+				<Typography text="My tasks" type="h3" bold />
+				<TaskSummary {...taskStats} />
+			</View>
+
+			<Button title="Sign out" variant="secondary" onPress={handleSignOut} disabled={isSubmitting} />
+		</ScrollView>
 	);
 };

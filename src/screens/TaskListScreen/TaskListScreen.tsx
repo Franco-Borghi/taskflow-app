@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { selectAuthUser } from '@store/authSlice';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
+import { selectAvatar } from '@store/profileSlice';
 import {
 	selectFilteredTasks,
 	selectTaskFilter,
@@ -44,6 +45,7 @@ const emptyStates: Record<TaskFilter, { icon: string; title: string; message: st
 export const TaskListScreen = () => {
 	const navigation = useNavigation<NativeStackNavigationProp<TasksStackParamList, 'TaskList'>>();
 	const user = useAppSelector(selectAuthUser);
+	const avatar = useAppSelector(selectAvatar);
 	const tasks = useAppSelector(selectFilteredTasks);
 	const filter = useAppSelector(selectTaskFilter);
 	const status = useAppSelector(selectTasksStatus);
@@ -80,7 +82,7 @@ export const TaskListScreen = () => {
 			)}
 			ListHeaderComponent={
 				<View style={styles.header}>
-					<ProfileCard name={user?.displayName || user?.email || ''} role={user?.email ?? ''} />
+					<ProfileCard name={user?.displayName || user?.email || ''} role={user?.email ?? ''} avatar={avatar} />
 					<View style={styles.tasksHeader}>
 						<View style={styles.sectionHeader}>
 							<Typography text="My tasks" type="h3" bold />

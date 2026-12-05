@@ -1,10 +1,9 @@
 import { FullScreenLoader } from '@components/FullScreenLoader';
 import { colors } from '@constants/colors';
+import { useAuthSubscription } from '@hooks/useAuthSubscription';
 import { DefaultTheme, NavigationContainer, Theme } from '@react-navigation/native';
-import { subscribeToAuthChanges } from '@services/authService';
-import { authStateChanged, selectAuthStatus } from '@store/authSlice';
-import { useAppDispatch, useAppSelector } from '@store/hooks';
-import { useEffect } from 'react';
+import { selectAuthStatus } from '@store/authSlice';
+import { useAppSelector } from '@store/hooks';
 import { AuthStackNavigator } from './AuthStackNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 
@@ -21,10 +20,9 @@ const theme: Theme = {
 };
 
 export const AppNavigator = () => {
-	const dispatch = useAppDispatch();
 	const authStatus = useAppSelector(selectAuthStatus);
 
-	useEffect(() => subscribeToAuthChanges((user) => dispatch(authStateChanged(user))), [dispatch]);
+	useAuthSubscription();
 
 	if (authStatus === 'checking') {
 		return <FullScreenLoader />;

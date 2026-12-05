@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors } from '@constants/colors';
+import { useProfileSubscription } from '@hooks/useProfileSubscription';
 import { useTasksSubscription } from '@hooks/useTasksSubscription';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { ProfileScreen } from '@screens/ProfileScreen/ProfileScreen';
@@ -11,6 +12,7 @@ const Tab = createBottomTabNavigator<RootTabParamList>();
 
 export const MainTabNavigator = () => {
 	useTasksSubscription();
+	useProfileSubscription();
 
 	return (
 		<Tab.Navigator
