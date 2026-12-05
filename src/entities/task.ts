@@ -5,5 +5,8 @@ export type Task = {
 	title: string;
 	description: string;
 	category: TaskCategory;
-	createdAt: Date;
+	completed: boolean;
+	createdAt: string;
 };
+
+export type TaskInput = Pick<Task, 'title' | 'description' | 'category'>;

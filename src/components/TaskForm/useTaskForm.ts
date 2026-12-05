@@ -1,6 +1,6 @@
 import { defaultTaskCategory, TaskCategory } from '@constants/taskCategories';
-import { Task } from '@entities/task';
-import { useState } from 'react';
+import { TaskInput } from '@entities/task';
+import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 export const TITLE_MIN_LENGTH = 5;
@@ -15,8 +15,6 @@ type TaskFormField = keyof TaskFormValues;
 
 type TaskFormErrors = Partial<Record<TaskFormField, string>>;
 
-// Each validator returns an error message, or undefined when the value is valid.
-// Values are trimmed so a field with only spaces counts as empty.
 const validateTitle = (title: string) => {
 	const trimmedTitle = title.trim();
 
@@ -44,22 +42,15 @@ const validateForm = ({ title, description }: TaskFormValues): TaskFormErrors =>
 	description: validateDescription(description),
 });
 
-export const useTaskForm = (onSave: (task: Task) => void) => {
-	const [title, setTitle] = useState('');
-	const [description, setDescription] = useState('');
-	const [category, setCategory] = useState<TaskCategory>(defaultTaskCategory);
+export const useTaskForm = (onSave: (input: TaskInput) => void, initialValues?: TaskInput) => {
+	const [title, setTitle] = useState(initialValues?.title ?? '');
+	const [description, setDescription] = useState(initialValues?.description ?? '');
+	const [category, setCategory] = useState<TaskCategory>(initialValues?.category ?? defaultTaskCategory);
 	const [errors, setErrors] = useState<TaskFormErrors>({});
+	const hasSavedRef = useRef(false);
 
 	const hasErrors = Object.values(errors).some(Boolean);
 
-	const resetForm = () => {
-		setTitle('');
-		setDescription('');
-		setCategory(defaultTaskCategory);
-		setErrors({});
-	};
-
-	// Editing a field clears its error; the field is validated again when it loses focus.
 	const handleChange = (field: TaskFormField, text: string) => {
 		if (field === 'title') {
 			setTitle(text);
@@ -74,8 +65,11 @@ export const useTaskForm = (onSave: (task: Task) => void) => {
 		setErrors((prev) => ({ ...prev, [field]: fieldError }));
 	};
 
-	const handleAddTask = () => {
-		// Submitting validates every field, including the ones the user never focused.
+	const handleSave = () => {
+		if (hasSavedRef.current) {
+			return;
+		}
+
 		const validationErrors = validateForm({ title, description });
 		setErrors(validationErrors);
 
@@ -83,19 +77,13 @@ export const useTaskForm = (onSave: (task: Task) => void) => {
 			return;
 		}
 
-		const task: Task = {
-			id: Date.now().toString(),
+		hasSavedRef.current = true;
+		onSave({
 			title: title.trim(),
 			description: description.trim(),
 			category,
-			createdAt: new Date(),
-		};
-		console.log('New task:', task);
-		onSave(task);
-		resetForm();
-		// Written in English instead of "Éxito" / "Tarea capturada localmente" (as the Module 3 brief asks)
-		// to match the rest of the app.
-		Alert.alert('Success', 'Task saved locally');
+		});
+		Alert.alert('Success', 'Task saved');
 	};
 
 	return {
@@ -107,6 +95,6 @@ export const useTaskForm = (onSave: (task: Task) => void) => {
 		hasErrors,
 		handleChange,
 		handleBlur,
-		handleAddTask,
+		handleSave,
 	};
 };

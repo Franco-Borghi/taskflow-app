@@ -1,12 +1,14 @@
-import { HomeScreen } from '@screens/HomeScreen/HomeScreen';
-// import { ProfileScreen } from '@screens/ProfileScreen/ProfileScreen';
+import { AppNavigator } from '@navigation/AppNavigator';
+import { store } from '@store/store';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
 
 export default function App() {
 	return (
-		<SafeAreaProvider>
-			{/* <ProfileScreen /> */}
-			<HomeScreen />
-		</SafeAreaProvider>
+		<Provider store={store}>
+			<SafeAreaProvider>
+				<AppNavigator />
+			</SafeAreaProvider>
+		</Provider>
 	);
 }

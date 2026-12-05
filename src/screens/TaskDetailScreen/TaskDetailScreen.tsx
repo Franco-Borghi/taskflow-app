@@ -1,28 +1,25 @@
 import { Button } from '@components/Button';
 import { CategoryBadge } from '@components/CategoryBadge';
 import { Typography } from '@components/Typography';
-import { Task } from '@entities/task';
-import { useEffect } from 'react';
-import { Alert, BackHandler, ScrollView, View } from 'react-native';
+import { TasksStackParamList } from '@navigation/types';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useAppDispatch, useAppSelector } from '@store/hooks';
+import { deleteTask, selectTaskById, toggleTaskStatus } from '@store/taskSlice';
+import { Alert, ScrollView, View } from 'react-native';
 import { styles } from './TaskDetailScreen.styles';
 
-type Props = {
-	task: Task;
-	onBack: () => void;
-	onDelete: () => void;
-};
+export const TaskDetailScreen = () => {
+	const navigation = useNavigation<NativeStackNavigationProp<TasksStackParamList, 'TaskDetail'>>();
+	const { taskId } = useRoute<RouteProp<TasksStackParamList, 'TaskDetail'>>().params;
+	const task = useAppSelector((state) => selectTaskById(state, taskId));
+	const dispatch = useAppDispatch();
 
-export const TaskDetailScreen = ({ task, onBack, onDelete }: Props) => {
-	useEffect(() => {
-		const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-			onBack();
-			return true;
-		});
+	if (!task) {
+		return null;
+	}
 
-		return () => subscription.remove();
-	}, [onBack]);
-
-	const createdAt = task.createdAt.toLocaleString('en-US', {
+	const createdAt = new Date(task.createdAt).toLocaleString('en-US', {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
@@ -33,21 +30,32 @@ export const TaskDetailScreen = ({ task, onBack, onDelete }: Props) => {
 	const handleDelete = () => {
 		Alert.alert('Delete task', 'This task will be deleted. This action cannot be undone.', [
 			{ text: 'Cancel', style: 'cancel' },
-			{ text: 'Delete', style: 'destructive', onPress: onDelete },
+			{
+				text: 'Delete',
+				style: 'destructive',
+				onPress: () => {
+					dispatch(deleteTask(task.id))
+						.unwrap()
+						.catch((message: string) => Alert.alert('Could not delete the task', message));
+					navigation.goBack();
+				},
+			},
 		]);
 	};
 
 	return (
 		<ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-			{/* Written in English instead of "Volver" (as the brief asks) to match the rest of the app. */}
-			<Button title="← Back" variant="secondary" size="small" onPress={onBack} style={styles.backButton} />
-
 			<View style={styles.card}>
 				<View style={styles.header}>
 					<View style={styles.title}>
 						<Typography text={task.title} type="h3" bold />
 					</View>
 					<CategoryBadge category={task.category} />
+				</View>
+
+				<View style={styles.field}>
+					<Typography text="Status" type="caption" bold />
+					<Typography text={task.completed ? 'Completed' : 'Pending'} type="body" color="textSecondary" />
 				</View>
 
 				<View style={styles.field}>
@@ -61,6 +69,20 @@ export const TaskDetailScreen = ({ task, onBack, onDelete }: Props) => {
 				</View>
 			</View>
 
+			<Button
+				title="Edit task"
+				variant="secondary"
+				onPress={() => navigation.navigate('TaskForm', { taskId: task.id })}
+			/>
+			<Button
+				title={task.completed ? 'Mark as pending' : 'Mark as completed'}
+				variant={task.completed ? 'secondary' : 'primary'}
+				onPress={() =>
+					dispatch(toggleTaskStatus(task.id))
+						.unwrap()
+						.catch((message: string) => Alert.alert('Could not update the task', message))
+				}
+			/>
 			<Button title="Delete task" variant="danger" onPress={handleDelete} />
 		</ScrollView>
 	);
